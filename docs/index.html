@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CubeQuantique : réutiliser le cube R136</title>
+<meta name="description" content="Transformer le « cube quantique » de R136 Technologies en petit serveur Linux, joignable en SSH par le Wi-Fi.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="images/cube.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #fbf9f7; --fg: #26201c; --soft: #6a5f57; --line: #e2d9d1; --card: #fff;
+  --accent: #96481f; --code: #f1ebe5; --warn: #fdf1dc; --warn-line: #c98a1b;
+  --green: #1f9d57; --red: #cf3b2e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1614; --fg: #ece5df; --soft: #b0a399; --line: #3a322d; --card: #231e1b;
+    --accent: #eba577; --code: #2c2522; --warn: #33291a; --warn-line: #d9a23c;
+    --green: #3ddc84; --red: #f0685c;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.65 system-ui, "Segoe UI", Roboto, sans-serif; }
+main, header, footer { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+header { padding-top: 3rem; }
+h1 { font-size: clamp(2rem, 7vw, 3rem); line-height: 1.1; margin: 0 0 .75rem; letter-spacing: -.02em; }
+h2 { font-size: 1.65rem; line-height: 1.25; margin: 4rem 0 1rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+h3 { font-size: 1.2rem; line-height: 1.35; margin: 2.25rem 0 .5rem; }
+h2, h3 { scroll-margin-top: 1rem; }
+p, ul, ol { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.4rem; }
+li { margin-bottom: .4rem; }
+a { color: var(--accent); text-underline-offset: .15em; }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.lead { font-size: 1.25rem; line-height: 1.5; color: var(--soft); }
+nav ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 1.5rem 0 0; }
+nav a { display: inline-block; padding: .35rem 0; }
+figure { margin: 2rem 0; text-align: center; }
+figure img { width: 100%; height: auto; border-radius: 8px; }
+figcaption { color: var(--soft); font-size: .9rem; }
+code { font: .9em/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--code); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; margin: 0 0 1rem; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.scroll { overflow-x: auto; margin: 0 0 1rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .9rem .55rem 0; border-bottom: 1px solid var(--line); }
+tbody th { font-weight: 600; min-width: 8.5rem; }
+.note { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.15rem; margin: 1.5rem 0; }
+.warn { background: var(--warn); border-color: var(--warn-line); }
+.note > :last-child { margin-bottom: 0; }
+.led { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: .45em; border: 2px solid var(--soft); }
+.led.g { background: var(--green); border-color: var(--green); }
+.led.r { background: var(--red); border-color: var(--red); }
+.led.b { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .led.b { animation: none; } }
+.time { list-style: none; padding: 0; }
+.time li { border-left: 3px solid var(--line); padding: 0 0 1.1rem 1.1rem; margin: 0; }
+.time b { display: block; color: var(--accent); }
+footer { color: var(--soft); font-size: .95rem; margin-top: 4rem; padding-top: 1.25rem; padding-bottom: 3rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CubeQuantique</h1>
+  <p class="lead">Transformer le « cube quantique » de R136 Technologies en petit serveur Linux, joignable en SSH par le Wi-Fi.</p>
+  <nav aria-label="Sommaire">
+    <ul>
+      <li><a href="#cube">Le cube</a></li>
+      <li><a href="#materiel">Le matériel</a></li>
+      <li><a href="#voyants">Les voyants</a></li>
+      <li><a href="#installer">L'installation</a></li>
+      <li><a href="#carte-sd">L'usure de la carte</a></li>
+      <li><a href="#usages">Les usages</a></li>
+      <li><a href="#histoire">L'histoire de R136</a></li>
+      <li><a href="https://github.com/flobb/CubeQuantique">Le dépôt GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+<section aria-labelledby="cube">
+<h2 id="cube">Un cube hérité de mon père</h2>
+<p>J'ai hérité de mon père un petit cube de métal cuivré, lourd pour sa taille, avec une prise micro-USB et deux voyants. C'est un « cube quantique », vendu à partir de fin 2017 par la start-up lilloise R136 Technologies.</p>
+<p>Relié au Wi-Fi, il devait prêter sa puissance de calcul à la recherche médicale et rapporter 7 € par mois à son propriétaire. La société a été placée en liquidation judiciaire en mars 2019.</p>
+<figure>
+  <img src="images/IMG_4-1024x769.jpg" width="1024" height="769" alt="Cube en métal doré, gravé de formules mathématiques, posé sur une étagère blanche">
+  <figcaption>Le cube quantique. Photo © R136 Technologies, tirée de <a href="https://web.archive.org/web/20190114193350/https://r136.fr/le-produit">son site archivé</a>.</figcaption>
+</figure>
+<p>Il n'a rien de quantique : c'est un mini-ordinateur ordinaire dans un beau boîtier. Il peut donc encore servir. Une carte microSD préparée comme indiqué ici suffit, sans ouvrir le cube ni toucher à son système d'origine. Si vous retirez la carte, il redémarre comme avant.</p>
+</section>
+
+<section aria-labelledby="materiel">
+<h2 id="materiel">Le matériel</h2>
+<p>Le cube contient une carte <strong>Orange Pi Zero Plus 2</strong>, dans sa version <strong>H5</strong>. Je l'ai identifiée sans ouvrir le boîtier, en interrogeant la puce par le port USB, puis depuis Linux.</p>
+<div class="scroll"><table>
+  <tbody>
+    <tr><th scope="row">Processeur</th><td>Allwinner H5, 4 cœurs ARM Cortex-A53 64 bits</td></tr>
+    <tr><th scope="row">Mémoire vive</th><td>512 Mo, dont environ 468 Mo utilisables</td></tr>
+    <tr><th scope="row">Stockage interne</th><td>8 Go, occupés par le système d'origine de R136</td></tr>
+    <tr><th scope="row">Carte microSD</th><td>Un lecteur accessible, testé avec des cartes de 32 et 128 Go</td></tr>
+    <tr><th scope="row">Réseau</th><td>Wi-Fi 2,4 GHz et Bluetooth (non testé), pas d'Ethernet</td></tr>
+    <tr><th scope="row">Prise</th><td>Micro-USB, pour l'alimentation et les données</td></tr>
+    <tr><th scope="row">HDMI</th><td>Présent sur la carte, inaccessible dans le cube</td></tr>
+    <tr><th scope="row">Capteurs</th><td>Aucun capteur ajouté n'a été détecté</td></tr>
+    <tr><th scope="row">Boîtier</th><td>Cube de 6 cm, alliage de cuivre et de zinc, 1,5 kg selon R136</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note">
+  <p><strong>Alimentation : 5 V 2 A recommandée.</strong> Un chargeur trop faible peut provoquer des redémarrages et abîmer les données de la carte.</p>
+</div>
+
+<h3>Du matériel de 2017</h3>
+<p>Le processeur a été <a href="https://www.cnx-software.com/2016/08/17/allwinner-h5-is-a-quad-core-cortex-a53-processor-for-4k-ott-tv-boxes/">annoncé en août 2016</a> pour des boîtiers TV, et la carte est <a href="https://www.cnx-software.com/2017/03/28/orange-pi-zero-plus-2-h5-board-replaces-allwinner-h3-by-allwinner-h5-for-1-more/">sortie en mars 2017 à 19,90 $</a> hors livraison. Dans mon cube, la puce de stockage date de janvier 2017. R136 a pris ses commandes à partir de fin 2017, pour des livraisons annoncées en 2018.</p>
+<p>C'était déjà une carte d'entrée de gamme. Aujourd'hui, elle reste à l'aise pour de petites tâches permanentes, mais un ordinateur ou un téléphone récent est bien plus rapide. La mémoire est la première limite.</p>
+
+<h3 id="voyants">Les voyants</h3>
+<p>Une fois l'installation terminée, les voyants ont ce sens :</p>
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Voyant</th><th scope="col">Signification</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led g b"></span>Vert clignotant</td><td>Le cube démarre</td></tr>
+    <tr><td><span class="led g"></span>Vert fixe</td><td>Le cube est connecté au réseau</td></tr>
+    <tr><td><span class="led r"></span>Rouge fixe</td><td>Réseau perdu, ou absent 3 minutes après le démarrage</td></tr>
+  </tbody>
+</table></div>
+<p>Dans les autres cas :</p>
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Voyant</th><th scope="col">Signification</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led g"></span>Vert, éteint quelques secondes, puis vert fixe</td><td>Sans carte SD : le système d'origine de R136 démarre</td></tr>
+    <tr><td><span class="led g"></span><span class="led r"></span>Vert et rouge, brièvement</td><td>La carte corrigée commence à démarrer</td></tr>
+    <tr><td><span class="led"></span><span class="led"></span>Tout éteint</td><td>Pas de courant, ou carte non corrigée</td></tr>
+    <tr><td><span class="led r"></span><span class="led g b"></span>Rouge fixe et vert clignotant</td><td>Le fichier de démarrage de la carte est illisible</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section aria-labelledby="installer">
+<h2 id="installer">Installer la carte SD</h2>
+<p>Une carte Armbian standard ne démarre pas dans le cube : les deux voyants restent éteints. Il faut la corriger une fois, juste après l'avoir écrite.</p>
+
+<h3>Ce qu'il faut</h3>
+<ul>
+  <li>une carte microSD de bonne marque, qui sera <strong>entièrement effacée</strong> ;</li>
+  <li>un PC sous Windows avec un lecteur de carte ;</li>
+  <li>une alimentation micro-USB 5 V, 2 A de préférence ;</li>
+  <li>le nom et le mot de passe de votre Wi-Fi <strong>2,4 GHz</strong> ;</li>
+  <li><a href="https://imager.armbian.com/">Armbian Imager</a> ;</li>
+  <li>les fichiers du projet : <a href="https://github.com/flobb/CubeQuantique/archive/refs/heads/main.zip">téléchargez le ZIP</a> et décompressez-le.</li>
+</ul>
+
+<h3>1. Préparer le premier démarrage</h3>
+<p>Dans Armbian Imager, créez un profil de premier démarrage. Le cube n'a pas d'écran : s'il manque un seul de ces réglages, il ne rejoindra pas le Wi-Fi.</p>
+<ul>
+  <li>le nom et le mot de passe du Wi-Fi 2,4 GHz ;</li>
+  <li><strong>le pays du Wi-Fi</strong>, dans les options réseau supplémentaires ;</li>
+  <li>un nom d'utilisateur et son mot de passe ;</li>
+  <li><strong>le mot de passe root</strong> (l'administrateur).</li>
+</ul>
+<p>Réglez aussi la langue et le fuseau horaire si vous le souhaitez.</p>
+
+<h3>2. Écrire Armbian</h3>
+<p>Choisissez exactement :</p>
+<ul>
+  <li>la carte <strong>Orange Pi Zero Plus 2 H5</strong>, et non « Zero Plus », « Zero 2 » ou la version H3 ;</li>
+  <li>le système <strong>Debian 13 (Trixie) Minimal</strong>.</li>
+</ul>
+<p>Sélectionnez votre carte SD et le profil, puis lancez l'écriture. Si Windows propose ensuite de formater la carte, refusez.</p>
+<p>La version testée est <em>Armbian community 26.11.0-trunk.181</em>. Si une version plus récente ne démarre pas, <a href="https://github.com/flobb/CubeQuantique/issues">signalez-le</a>.</p>
+
+<h3>3. Corriger la carte</h3>
+<p>Laissez la carte dans le PC. Ouvrez un terminal dans le dossier <code>scripts</code> du projet et lancez :</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File patch-sdcard.ps1</code></pre>
+<p>Acceptez la demande d'autorisation de Windows, puis tapez le numéro de votre carte SD. Le script ne propose que les disques USB et les cartes SD. Vérifiez quand même le nom et la taille. À la fin, il doit afficher :</p>
+<pre><code>Done and verified. The card is ready for the cube.</code></pre>
+
+<h3>4. Démarrer le cube</h3>
+<p>Éjectez la carte, insérez-la dans le cube <strong>débranché</strong>, puis branchez l'alimentation. Le premier démarrage prend 5 à 10 minutes. Ne coupez pas le courant.</p>
+
+<h3>5. Se connecter</h3>
+<p>Dans l'interface de votre box, cherchez l'appareil <code>orangepizeroplus2-h5</code> et notez son adresse IP. Dans un terminal :</p>
+<pre><code>ssh UTILISATEUR@ADRESSE_IP</code></pre>
+<p>Remplacez <code>UTILISATEUR</code> et <code>ADRESSE_IP</code> par les vôtres. À la première connexion, répondez <code>yes</code>, puis tapez votre mot de passe. Rien ne s'affiche pendant la saisie, c'est normal. Tapez <code>exit</code> pour revenir au PC.</p>
+
+<h3>6. Terminer l'installation</h3>
+<p>Depuis le dossier <code>scripts</code>, sur le PC, copiez le script sur le cube, puis lancez-le :</p>
+<pre><code>scp setup-cube.sh UTILISATEUR@ADRESSE_IP:
+ssh -t UTILISATEUR@ADRESSE_IP "sudo bash setup-cube.sh"</code></pre>
+<p>Il faut quelques minutes, à ne pas interrompre. Le script :</p>
+<ul>
+  <li>donne au cube le nom <code>cube.local</code> ;</li>
+  <li>installe la langue choisie dans le profil ;</li>
+  <li>active les mises à jour de sécurité automatiques de Debian ;</li>
+  <li>fige le noyau et le programme de démarrage, pour que le cube continue de démarrer ;</li>
+  <li>donne aux voyants le sens décrit plus haut.</li>
+</ul>
+<p>Redémarrez, attendez que le voyant vert soit fixe et reconnectez-vous par son nom :</p>
+<pre><code>ssh -t UTILISATEUR@ADRESSE_IP "sudo reboot"
+ssh UTILISATEUR@cube.local</code></pre>
+<p>Le cube est prêt. Pour l'éteindre proprement avant de le débrancher : <code>sudo poweroff</code>.</p>
+
+<h3 id="depannage">Dépannage</h3>
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Problème</th><th scope="col">À vérifier</th></tr></thead>
+  <tbody>
+    <tr><td>Les deux voyants restent éteints</td><td>L'alimentation, puis l'étape 3 : la carte n'est sans doute pas corrigée.</td></tr>
+    <tr><td>Le cube n'apparaît pas dans la box</td><td>Attendez 10 minutes. Vérifiez ensuite le mot de passe root, le pays et le Wi-Fi 2,4 GHz du profil. Rapprochez le cube de la box, car son boîtier métallique peut gêner les ondes. Puis recommencez à l'étape 1.</td></tr>
+    <tr><td><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td>Normal après une réinstallation. Tapez <code>ssh-keygen -R ADRESSE_IP</code>, puis reconnectez-vous.</td></tr>
+    <tr><td><code>cube.local</code> est introuvable</td><td>Utilisez l'adresse IP. Le PC et le cube doivent être sur le même réseau.</td></tr>
+    <tr><td>La connexion se fige</td><td>Débranchez le cube 10 secondes, puis rebranchez-le. Je l'ai rencontré une fois, avant l'étape 6, sans en trouver la cause.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Sécurité</h3>
+<div class="note warn">
+  <p><strong>N'exposez pas le cube directement sur Internet.</strong></p>
+  <ul>
+    <li>Le noyau est figé, donc ses failles ne sont plus corrigées. Pour un accès à distance, passez par un VPN.</li>
+    <li>Le cube peut recevoir une adresse IPv6 publique : vérifiez que le pare-feu IPv6 de votre box est actif.</li>
+    <li>Choisissez des mots de passe solides. Avant le premier démarrage, ils sont écrits en clair sur la carte SD, tout comme la clé Wi-Fi.</li>
+  </ul>
+</div>
+
+<h3>Pourquoi une carte standard ne démarre pas</h3>
+<p>Le programme de démarrage des versions récentes d'Armbian se bloque dans le cube. De plus, le contact qui signale la présence d'une carte SD répond « vide » même quand une carte est insérée. Le correctif installe donc un programme de démarrage plus ancien (U-Boot 2023.10) et demande à Linux d'ignorer ce contact. Le reste d'Armbian n'est pas modifié. Je ne l'ai vérifié que sur un seul cube.</p>
+</section>
+
+<section aria-labelledby="carte-sd">
+<h2 id="carte-sd">Ménager la carte SD</h2>
+<div class="note warn">
+  <p><strong>Une carte SD s'use à force d'écritures et peut tomber en panne sans prévenir.</strong> Réservez-la au système et gardez vos données ailleurs.</p>
+</div>
+<ul>
+  <li>Enregistrez les données importantes ou souvent modifiées sur un NAS ou un autre ordinateur.</li>
+  <li>Évitez les bases de données très actives, l'enregistrement vidéo et les journaux détaillés.</li>
+  <li>Préférez une carte de bonne marque, si possible de type « Endurance ».</li>
+  <li>Gardez une copie de vos réglages : vous pourrez refaire une carte rapidement.</li>
+  <li>Éteignez avec <code>sudo poweroff</code> avant de débrancher.</li>
+</ul>
+</section>
+
+<section aria-labelledby="usages">
+<h2 id="usages">Que faire du cube ?</h2>
+<p>Le cube consomme peu et peut rester allumé. Ces idées conviennent à ses 512 Mo de mémoire, mais je ne les ai pas encore testées dessus :</p>
+<ul>
+  <li><strong>Apprendre Linux</strong> sur une machine qu'on peut réinstaller sans crainte.</li>
+  <li><strong>Lancer des tâches programmées</strong> : sauvegardes vers un NAS, rappels, relevés.</li>
+  <li><strong>Surveiller</strong> un site ou un appareil, et recevoir une alerte en cas de panne.</li>
+  <li><strong>Bloquer les publicités</strong> du réseau avec AdGuard Home ou Pi-hole.</li>
+  <li><strong>Relier des objets connectés</strong> avec le serveur MQTT Mosquitto.</li>
+  <li><strong>Héberger une petite page web</strong> pour la maison.</li>
+  <li><strong>Servir de témoin lumineux</strong> : ses deux voyants se commandent par script.</li>
+  <li><strong>Renouer avec l'idée de départ</strong> en donnant du calcul à la science avec BOINC. Vérifiez d'abord que le projet choisi accepte l'ARM 64 bits et si peu de mémoire. L'apport restera modeste.</li>
+</ul>
+<p>Le cube n'est pas adapté à Jellyfin, à Nextcloud, à un bureau graphique ni au stockage de fichiers importants.</p>
+</section>
+
+<section aria-labelledby="histoire">
+<h2 id="histoire">Que s'est-il passé avec R136 ?</h2>
+<p>Ce récit s'appuie sur des sources publiques, liées au fil du texte. Les témoignages que je n'ai pas pu vérifier sont signalés comme tels.</p>
+
+<h3>La promesse</h3>
+<p>R136 proposait d'acheter un cube décoratif et de le relier au Wi-Fi. Ensemble, les cubes devaient former un supercalculateur dont la puissance serait louée à la recherche médicale. D'après <a href="https://web.archive.org/web/2018/http://r136.fr/le-produit">le site de R136</a>, 75 % des revenus reviendraient aux propriétaires, 20 % à R136 et 5 % à une association, soit 7 € par mois pendant 18 mois pour chaque acheteur.</p>
+<p>Le cube était vendu <a href="https://web.archive.org/web/2018/http://r136.fr/produit/cube-quantique">à partir de 88 € hors taxes</a>, soit 105,60 € TTC. R136 précisait qu'il ne pouvait pas servir à un usage personnel.</p>
+
+<h3>Les doutes</h3>
+<p>En janvier 2018, <a href="https://www.sciencesetavenir.fr/sante/cancer/le-cube-quantique-l-objet-design-qui-pourrait-faire-avancer-la-recherche-medicale_119877">un article de <cite>Sciences et Avenir</cite></a> fait connaître le projet. Des lecteurs s'interrogent, et des membres <a href="https://web.archive.org/web/2020/https://forum.boinc-af.org/index.php?topic=7808.0">d'un forum francophone de calcul partagé</a> repèrent une puce Allwinner H5. Le magazine corrige son article, puis publie en mars <a href="https://www.sciencesetavenir.fr/high-tech/data/enquete-sur-le-cube-quantique-de-la-start-up-r136-technologies_122111">une enquête</a>. Il en ressort que :</p>
+<ul>
+  <li><strong>Le nom relevait du marketing.</strong> R136 a reconnu que le cube fonctionnait comme un ordinateur classique.</li>
+  <li><strong>Aucun partenariat n'était signé.</strong> Les organismes que le magazine a pu joindre ont dit n'avoir jamais discuté avec R136. L'entreprise a admis avoir communiqué sur des partenariats non établis.</li>
+  <li><strong>La puissance annoncée était irréaliste.</strong> R136 visait 3 pétaflops. Un expert du GENCI, l'organisme français du calcul intensif, y voyait « presqu'un facteur 1000 d'erreur ». R136 a contesté ce calcul.</li>
+  <li><strong>Le nombre de ventes restait flou.</strong> R136 a parlé de 1 000 cubes au magazine et de 10 000 sur les réseaux sociaux.</li>
+</ul>
+<p>Le même article rapporte aussi la position de la répression des fraudes au 15 mars 2018 : les éléments recueillis ne permettaient pas, « à ce stade », de caractériser une infraction au code de la consommation.</p>
+
+<h3>La fin</h3>
+<p>La livraison, d'abord prévue en mars 2018, est repoussée à avril ou mai. R136 l'explique par un blocage de ses paiements par PayPal. Certains cubes sont bien arrivés : <a href="https://imp-regiomontanus.over-blog.com/2018/01/r136.html">un blog en décrit un</a>, et j'ai celui de mon père. D'autres acheteurs ont écrit <a href="https://web.archive.org/web/2020/https://forum.boinc-af.org/index.php?topic=7808.125">sur le forum</a> n'avoir rien reçu. Je n'ai pas pu vérifier ces témoignages, ni trouver combien de cubes ont été livrés.</p>
+<p>La société a ensuite été <a href="https://www.societe.com/societe/r-136-technologies-834388365.html">liquidée</a>. Une liquidation judiciaire signifie qu'une entreprise ne peut plus payer ses dettes. Elle ne prouve pas une fraude, et je n'ai trouvé aucune condamnation.</p>
+
+<h3>Les dates</h3>
+<ul class="time">
+  <li><b>Décembre 2017</b>Premiers commentaires de clients sur la boutique de R136.</li>
+  <li><b>4 janvier 2018</b>Création de R 136 Technologies, à Lille.</li>
+  <li><b>12 janvier 2018</b>Premier article de <cite>Sciences et Avenir</cite>, corrigé le 1<sup>er</sup> février.</li>
+  <li><b>10 février 2018</b>Fin des ventes, après prolongation.</li>
+  <li><b>Mars 2018</b>Livraison repoussée. L'enquête de <cite>Sciences et Avenir</cite> paraît.</li>
+  <li><b>18 mars 2019</b>Ouverture de la liquidation judiciaire. Le tribunal fait remonter la cessation des paiements au 1<sup>er</sup> mars 2018.</li>
+  <li><b>11 décembre 2020</b>Clôture de la liquidation pour insuffisance d'actif : il ne reste pas de quoi payer les dettes. La société est radiée le 15 décembre.</li>
+</ul>
+<p>Le projet s'est arrêté, mais la carte fonctionne toujours. Si vous avez vous aussi un cube dans un tiroir, il peut reprendre du service.</p>
+</section>
+
+</main>
+
+<footer>
+  <p>Une erreur, une source, un autre cube ? <a href="https://github.com/flobb/CubeQuantique/issues">Écrivez-le sur GitHub</a>.</p>
+  <p>Textes et dessin sous <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, photo © R136 Technologies, scripts sous <a href="https://github.com/flobb/CubeQuantique/blob/main/LICENSE">MIT</a>, <a href="https://github.com/flobb/CubeQuantique/blob/main/THIRD-PARTY.md">composants tiers</a>. Projet indépendant, sans lien avec R136 Technologies, Xunlong (Orange Pi) ni Armbian.</p>
+</footer>
+
+</body>
+</html>

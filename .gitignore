@@ -1,0 +1,5 @@
+*.img
+*.img.xz
+*.key
+*.log
+known_hosts

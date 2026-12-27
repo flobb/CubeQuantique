@@ -1,0 +1,61 @@
+# CubeQuantique
+
+Donner une seconde vie au « cube quantique » de R136 Technologies : un petit serveur Linux, joignable en SSH par le Wi-Fi.
+
+![Cube en métal doré, gravé de formules mathématiques, posé sur une étagère blanche](docs/images/IMG_4-1024x769.jpg)
+
+*Photo © R136 Technologies, tirée de [son site archivé](https://web.archive.org/web/20190114193350/https://r136.fr/le-produit).*
+
+**Le guide complet est sur la page du projet : <https://flobb.github.io/CubeQuantique/>**
+
+J'ai hérité de ce cube de mon père. Il devait rejoindre un réseau de calcul pour la recherche médicale, mais la société a fermé. À l'intérieur se trouve un mini-ordinateur ordinaire, un **Orange Pi Zero Plus 2 H5** : 4 cœurs ARM 64 bits, 512 Mo de mémoire, Wi-Fi 2,4 GHz et un lecteur de carte microSD.
+
+Une carte Armbian standard ne démarre pas dans le cube. Ce dépôt contient le correctif et le script qui termine l'installation. Le système d'origine n'est pas modifié : sans la carte, le cube redémarre comme avant.
+
+## Installation rapide
+
+Il faut une carte microSD, un PC sous Windows et une **alimentation 5 V 2 A** (recommandée).
+
+1. [Téléchargez ce dépôt](https://github.com/flobb/CubeQuantique/archive/refs/heads/main.zip) et décompressez-le.
+2. Dans [Armbian Imager](https://imager.armbian.com/), créez un profil de premier démarrage avec le Wi-Fi 2,4 GHz, **le pays du Wi-Fi**, un utilisateur avec son mot de passe et **le mot de passe root**.
+3. Écrivez **Debian 13 (Trixie) Minimal** pour **Orange Pi Zero Plus 2 H5**. La carte est effacée.
+4. Corrigez la carte depuis le dossier `scripts` :
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File patch-sdcard.ps1
+   ```
+
+5. Mettez la carte dans le cube débranché, branchez-le et attendez 5 à 10 minutes.
+6. Cherchez l'adresse de `orangepizeroplus2-h5` dans votre box, puis terminez l'installation :
+
+   ```sh
+   scp setup-cube.sh UTILISATEUR@ADRESSE_IP:
+   ssh -t UTILISATEUR@ADRESSE_IP "sudo bash setup-cube.sh"
+   ssh -t UTILISATEUR@ADRESSE_IP "sudo reboot"
+   ```
+
+7. Connectez-vous avec `ssh UTILISATEUR@cube.local`.
+
+En cas de problème, voyez le [dépannage](https://flobb.github.io/CubeQuantique/#depannage).
+
+## Contenu
+
+| Fichier | Rôle |
+|---|---|
+| [`patch-sdcard.ps1`](scripts/patch-sdcard.ps1) | Windows : corrige la carte écrite par Armbian Imager |
+| [`setup-cube.sh`](scripts/setup-cube.sh) | Sur le cube : langue, nom `cube.local`, mises à jour automatiques, voyants |
+| [`boot-cube.cmd`](scripts/boot-cube.cmd), `u-boot-cube.bin` | Fichiers de démarrage utilisés par `patch-sdcard.ps1` |
+
+## Ce qui a été testé
+
+- Testé sur un seul cube, avec Armbian community 26.11.0-trunk.181 (Debian 13 minimal), depuis Windows 11 avec Armbian Imager 2.5.1.
+- La correction de la carte se fait uniquement sous Windows.
+- Le noyau et le programme de démarrage sont figés pour que le cube continue de démarrer. Ils ne reçoivent donc plus de correctifs de sécurité : gardez le cube sur votre réseau local.
+
+Votre cube se comporte autrement ? Ouvrez une [issue](https://github.com/flobb/CubeQuantique/issues) avec le modèle de carte, la version d'Armbian et l'état des voyants.
+
+## Licences
+
+Scripts sous [MIT](LICENSE), textes et dessin sous [CC BY 4.0](LICENSES/CC-BY-4.0.txt). La photo du cube appartient à R136 Technologies et n'est couverte par aucune de ces licences. `u-boot-cube.bin` provient d'Armbian et garde ses propres licences, détaillées avec ses sources dans [THIRD-PARTY.md](THIRD-PARTY.md).
+
+Projet indépendant, sans lien avec R136 Technologies, Xunlong (Orange Pi) ni Armbian.

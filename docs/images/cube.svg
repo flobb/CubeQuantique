@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 440" role="img" aria-label="Dessin d'un cube en cuivre avec un voyant vert et un voyant rouge">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c9a6"/><stop offset="1" stop-color="#d99a6c"/></linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c47d4e"/><stop offset="1" stop-color="#96552f"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d5a34"/><stop offset="1" stop-color="#6b3a20"/></linearGradient>
+  </defs>
+  <ellipse cx="240" cy="392" rx="180" ry="26" fill="#000" opacity=".14"/>
+  <path d="M240 40 400 122 240 204 80 122Z" fill="url(#t)"/>
+  <path d="M80 122 240 204V390L80 308Z" fill="url(#l)"/>
+  <path d="M400 122 240 204V390L400 308Z" fill="url(#r)"/>
+  <path d="M80 122 240 204 400 122M240 204V390" fill="none" stroke="#ffe3cb" stroke-width="2" opacity=".7"/>
+  <circle cx="300" cy="312" r="13" fill="#3ddc84" opacity=".3"/><circle cx="300" cy="312" r="6" fill="#3ddc84"/>
+  <circle cx="334" cy="295" r="6" fill="#d8483b"/>
+</svg>
