@@ -74,6 +74,7 @@ footer { color: var(--soft); font-size: .95rem; margin-top: 4rem; padding-top: 1
       <li><a href="#materiel">Le matériel</a></li>
       <li><a href="#voyants">Les voyants</a></li>
       <li><a href="#installer">L'installation</a></li>
+      <li><a href="#lecture-seule">Modifier le cube</a></li>
       <li><a href="#carte-sd">L'usure de la carte</a></li>
       <li><a href="#usages">Les usages</a></li>
       <li><a href="#histoire">L'histoire de R136</a></li>
@@ -187,24 +188,49 @@ footer { color: var(--soft); font-size: .95rem; margin-top: 4rem; padding-top: 1
 <h3>5. Se connecter</h3>
 <p>Dans l'interface de votre box, cherchez l'appareil <code>orangepizeroplus2-h5</code> et notez son adresse IP. Dans un terminal :</p>
 <pre><code>ssh UTILISATEUR@ADRESSE_IP</code></pre>
-<p>Remplacez <code>UTILISATEUR</code> et <code>ADRESSE_IP</code> par les vôtres. À la première connexion, répondez <code>yes</code>, puis tapez votre mot de passe. Rien ne s'affiche pendant la saisie, c'est normal. Tapez <code>exit</code> pour revenir au PC.</p>
+<p>Remplacez <code>UTILISATEUR</code> et <code>ADRESSE_IP</code> par les vôtres. À la première connexion, répondez <code>yes</code>, puis tapez le mot de passe choisi dans le profil. Rien ne s'affiche pendant la saisie, c'est normal. Tapez <code>exit</code> pour revenir au PC.</p>
 
-<h3>6. Terminer l'installation</h3>
+<h3 id="cle-ssh">6. Créer votre clé SSH</h3>
+<p>Une fois installé, le cube refuse les mots de passe à distance : seul un PC qui possède une clé autorisée peut s'y connecter. Sur le PC, ouvrez PowerShell et créez la clé :</p>
+<pre><code>ssh-keygen -t ed25519</code></pre>
+<p>Acceptez l'emplacement proposé. Si une clé existe déjà, répondez <code>n</code> pour la garder. Autorisez-la ensuite sur le cube :</p>
+<pre><code>type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh UTILISATEUR@ADRESSE_IP "mkdir -p .ssh &amp;&amp; cat &gt;&gt; .ssh/authorized_keys &amp;&amp; chmod -R go= .ssh"</code></pre>
+<p>Reconnectez-vous avec <code>ssh UTILISATEUR@ADRESSE_IP</code> : le mot de passe du cube ne doit plus être demandé. Gardez une copie du dossier <code>.ssh</code> de votre PC : sans cette clé, il faudra réinstaller la carte.</p>
+
+<h3>7. Terminer l'installation</h3>
 <p>Depuis le dossier <code>scripts</code>, sur le PC, copiez le script sur le cube, puis lancez-le :</p>
 <pre><code>scp setup-cube.sh UTILISATEUR@ADRESSE_IP:
 ssh -t UTILISATEUR@ADRESSE_IP "sudo bash setup-cube.sh"</code></pre>
-<p>Il faut quelques minutes, à ne pas interrompre. Le script :</p>
+<p>L'installation peut être longue et ne doit pas être interrompue. Le script :</p>
 <ul>
-  <li>donne au cube le nom <code>cube.local</code> ;</li>
-  <li>installe la langue choisie dans le profil ;</li>
-  <li>active les mises à jour de sécurité automatiques de Debian ;</li>
-  <li>fige le noyau et le programme de démarrage, pour que le cube continue de démarrer ;</li>
+  <li>donne au cube le nom <code>cube.local</code> et installe la langue choisie dans le profil ;</li>
+  <li>n'autorise que les clés SSH, et seulement depuis le réseau local ;</li>
+  <li>désactive le Bluetooth et les services inutiles ;</li>
+  <li>installe le noyau de Debian, qui reçoit les correctifs de sécurité ;</li>
+  <li>met le système en lecture seule et programme les mises à jour, chaque nuit ;</li>
   <li>donne aux voyants le sens décrit plus haut.</li>
 </ul>
 <p>Redémarrez, attendez que le voyant vert soit fixe et reconnectez-vous par son nom :</p>
-<pre><code>ssh -t UTILISATEUR@ADRESSE_IP "sudo reboot"
+<pre><code>ssh -t UTILISATEUR@ADRESSE_IP "sudo cube-maintenance end"
 ssh UTILISATEUR@cube.local</code></pre>
 <p>Le cube est prêt. Pour l'éteindre proprement avant de le débrancher : <code>sudo poweroff</code>.</p>
+
+<h3 id="lecture-seule">Modifier le cube</h3>
+<div class="note warn">
+  <p><strong>Le système est en lecture seule : tout ce que vous y écrivez disparaît au redémarrage.</strong> Cela vaut pour vos fichiers, vos réglages et les logiciels installés.</p>
+</div>
+<p>Pour installer un logiciel ou changer un réglage, passez en mode maintenance :</p>
+<ol>
+  <li>Tapez <code>sudo cube-maintenance</code>. Le cube redémarre.</li>
+  <li>Reconnectez-vous et faites vos changements, par exemple <code>sudo apt update</code>, puis <code>sudo apt install</code> suivi du nom du logiciel.</li>
+  <li>Tapez <code>sudo cube-maintenance end</code>. Le cube redémarre en lecture seule.</li>
+</ol>
+<p>Le mode maintenance ne dure qu'un démarrage. <code>cube-maintenance status</code> affiche le mode en cours, le noyau et la date de la dernière mise à jour.</p>
+<p>Le pare-feu bloque tous les accès sauf SSH et <code>cube.local</code>. Si votre logiciel doit être joignable, ajoutez son port dans <code>/etc/nftables.conf</code>, en mode maintenance.</p>
+
+<h3 id="mises-a-jour">Les mises à jour</h3>
+<p>Chaque nuit, entre 3 h 30 et 4 h 30, le cube cherche des mises à jour. S'il en trouve, il redémarre en écriture, les installe, puis redémarre en lecture seule. Il est indisponible pendant ce temps : ne le débranchez pas.</p>
+<p>Un nouveau noyau est d'abord mis à l'essai. Si le réseau ne revient pas en 10 minutes, le cube reprend l'ancien, puis réessaie une fois la nuit suivante.</p>
 
 <h3 id="depannage">Dépannage</h3>
 <div class="scroll"><table>
@@ -213,8 +239,11 @@ ssh UTILISATEUR@cube.local</code></pre>
     <tr><td>Les deux voyants restent éteints</td><td>L'alimentation, puis l'étape 3 : la carte n'est sans doute pas corrigée.</td></tr>
     <tr><td>Le cube n'apparaît pas dans la box</td><td>Attendez 10 minutes. Vérifiez ensuite le mot de passe root, le pays et le Wi-Fi 2,4 GHz du profil. Rapprochez le cube de la box, car son boîtier métallique peut gêner les ondes. Puis recommencez à l'étape 1.</td></tr>
     <tr><td><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td>Normal après une réinstallation. Tapez <code>ssh-keygen -R ADRESSE_IP</code>, puis reconnectez-vous.</td></tr>
+    <tr><td><code>Permission denied (publickey)</code></td><td>Le PC n'a pas la clé créée à l'étape 6. Utilisez le PC et le nom d'utilisateur de l'installation, ou réinstallez la carte.</td></tr>
+    <tr><td>Mes fichiers ou réglages ont disparu</td><td>Le système est en <a href="#lecture-seule">lecture seule</a>. Refaites les changements en mode maintenance.</td></tr>
+    <tr><td>Le cube ne revient pas après une mise à jour</td><td>Attendez 30 minutes, puis débranchez-le 10 secondes et rebranchez-le : il reprend le noyau précédent.</td></tr>
     <tr><td><code>cube.local</code> est introuvable</td><td>Utilisez l'adresse IP. Le PC et le cube doivent être sur le même réseau.</td></tr>
-    <tr><td>La connexion se fige</td><td>Débranchez le cube 10 secondes, puis rebranchez-le. Je l'ai rencontré une fois, avant l'étape 6, sans en trouver la cause.</td></tr>
+    <tr><td>La connexion se fige</td><td>Débranchez le cube 10 secondes, puis rebranchez-le. Je l'ai rencontré une fois, avant de terminer l'installation, sans en trouver la cause.</td></tr>
   </tbody>
 </table></div>
 
@@ -222,24 +251,25 @@ ssh UTILISATEUR@cube.local</code></pre>
 <div class="note warn">
   <p><strong>N'exposez pas le cube directement sur Internet.</strong></p>
   <ul>
-    <li>Le noyau est figé, donc ses failles ne sont plus corrigées. Pour un accès à distance, passez par un VPN.</li>
-    <li>Le cube peut recevoir une adresse IPv6 publique : vérifiez que le pare-feu IPv6 de votre box est actif.</li>
+    <li>Pour un accès à distance, passez par un VPN.</li>
+    <li>Debian et son noyau sont mis à jour, mais le programme de démarrage et le micrologiciel du Wi-Fi restent figés.</li>
+    <li>Quelqu'un qui a le cube en main peut lire ou modifier la carte SD.</li>
     <li>Choisissez des mots de passe solides. Avant le premier démarrage, ils sont écrits en clair sur la carte SD, tout comme la clé Wi-Fi.</li>
   </ul>
 </div>
 
 <h3>Pourquoi une carte standard ne démarre pas</h3>
-<p>Le programme de démarrage des versions récentes d'Armbian se bloque dans le cube. De plus, le contact qui signale la présence d'une carte SD répond « vide » même quand une carte est insérée. Le correctif installe donc un programme de démarrage plus ancien (U-Boot 2023.10) et demande à Linux d'ignorer ce contact. Le reste d'Armbian n'est pas modifié. Je ne l'ai vérifié que sur un seul cube.</p>
+<p>Le programme de démarrage des versions récentes d'Armbian se bloque dans le cube. De plus, le contact qui signale la présence d'une carte SD répond « vide » même quand une carte est insérée. Le correctif installe donc un programme de démarrage plus ancien (U-Boot 2023.10) et demande à Linux d'ignorer ce contact. Je ne l'ai vérifié que sur un seul cube.</p>
 </section>
 
 <section aria-labelledby="carte-sd">
 <h2 id="carte-sd">Ménager la carte SD</h2>
 <div class="note warn">
-  <p><strong>Une carte SD s'use à force d'écritures et peut tomber en panne sans prévenir.</strong> Réservez-la au système et gardez vos données ailleurs.</p>
+  <p><strong>Une carte SD s'use à force d'écritures et peut tomber en panne sans prévenir.</strong> C'est pourquoi le système y est en lecture seule. Gardez vos données ailleurs.</p>
 </div>
 <ul>
   <li>Enregistrez les données importantes ou souvent modifiées sur un NAS ou un autre ordinateur.</li>
-  <li>Évitez les bases de données très actives, l'enregistrement vidéo et les journaux détaillés.</li>
+  <li>Évitez les bases de données, l'enregistrement vidéo et les journaux détaillés : tout ce qui s'écrit occupe la mémoire, limitée à 512 Mo.</li>
   <li>Préférez une carte de bonne marque, si possible de type « Endurance ».</li>
   <li>Gardez une copie de vos réglages : vous pourrez refaire une carte rapidement.</li>
   <li>Éteignez avec <code>sudo poweroff</code> avant de débrancher.</li>
@@ -248,7 +278,7 @@ ssh UTILISATEUR@cube.local</code></pre>
 
 <section aria-labelledby="usages">
 <h2 id="usages">Que faire du cube ?</h2>
-<p>Le cube consomme peu et peut rester allumé. Ces idées conviennent à ses 512 Mo de mémoire, mais je ne les ai pas encore testées dessus :</p>
+<p>Le cube consomme peu et peut rester allumé. Il ne garde aucune donnée au redémarrage : préférez les usages qui n'en ont pas besoin, ou enregistrez-les sur un NAS. Ces idées conviennent à ses 512 Mo de mémoire, mais je ne les ai pas encore testées dessus :</p>
 <ul>
   <li><strong>Apprendre Linux</strong> sur une machine qu'on peut réinstaller sans crainte.</li>
   <li><strong>Lancer des tâches programmées</strong> : sauvegardes vers un NAS, rappels, relevés.</li>

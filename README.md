@@ -27,31 +27,44 @@ Il faut une carte microSD, un PC sous Windows et une **alimentation 5V 2A** (rec
    ```
 
 6. Mettez la carte dans le cube débranché, branchez-le et attendez 5 à 10 minutes.
-7. Cherchez l'adresse de `orangepizeroplus2-h5` dans votre box, puis terminez l'installation :
+7. Cherchez l'adresse de `orangepizeroplus2-h5` dans votre box, puis [autorisez votre clé SSH](https://flobb.github.io/CubeQuantique/#cle-ssh) sur le cube. Elle est obligatoire : les mots de passe seront ensuite refusés à distance.
+8. Terminez l'installation :
 
    ```sh
    scp setup-cube.sh UTILISATEUR@ADRESSE_IP:
    ssh -t UTILISATEUR@ADRESSE_IP "sudo bash setup-cube.sh"
-   ssh -t UTILISATEUR@ADRESSE_IP "sudo reboot"
+   ssh -t UTILISATEUR@ADRESSE_IP "sudo cube-maintenance end"
    ```
 
-8. Connectez-vous avec `ssh UTILISATEUR@cube.local`.
+9. Connectez-vous avec `ssh UTILISATEUR@cube.local`.
 
 En cas de problème, voyez le [dépannage](https://flobb.github.io/CubeQuantique/#depannage).
+
+## Un système en lecture seule
+
+Pour ménager la carte SD, le cube n'y écrit rien au quotidien : **tout changement disparaît au redémarrage**. Pour installer un logiciel ou changer un réglage :
+
+1. `sudo cube-maintenance`, puis reconnectez-vous après le redémarrage ;
+2. faites vos changements ;
+3. `sudo cube-maintenance end`.
+
+Les mises à jour de sécurité, noyau compris, s'installent la nuit. Si un nouveau noyau ne retrouve pas le réseau, le cube revient au précédent.
 
 ## Contenu
 
 | Fichier | Rôle |
 |---|---|
 | [`patch-sdcard.ps1`](scripts/patch-sdcard.ps1) | Windows : corrige la carte écrite par Armbian Imager |
-| [`setup-cube.sh`](scripts/setup-cube.sh) | Sur le cube : langue, nom `cube.local`, mises à jour automatiques, voyants |
+| [`setup-cube.sh`](scripts/setup-cube.sh) | Sur le cube : nom `cube.local`, sécurité, noyau Debian, lecture seule, mises à jour, voyants |
 | [`boot-cube.cmd`](scripts/boot-cube.cmd), `u-boot-cube.bin` | Fichiers de démarrage utilisés par `patch-sdcard.ps1` |
 
 ## Ce qui a été testé
 
-- Testé sur un seul cube, avec Armbian community 26.11.0-trunk.181 (Debian 13 minimal), depuis Windows 11 avec Armbian Imager 2.5.1.
+- **La version actuelle n'a pas encore été testée sur un cube** : noyau Debian, lecture seule, pare-feu, mises à jour nocturnes et retour au noyau précédent. Gardez une carte de rechange.
+- La version précédente a été testée sur un seul cube, avec Armbian community 26.11.0-trunk.181 (Debian 13 minimal), depuis Windows 11 avec Armbian Imager 2.5.1.
 - La correction de la carte se fait uniquement sous Windows.
-- Le noyau et le programme de démarrage sont figés pour que le cube continue de démarrer. Ils ne reçoivent donc plus de correctifs de sécurité : gardez le cube sur votre réseau local.
+- Le programme de démarrage et le micrologiciel du Wi-Fi sont figés et ne reçoivent plus de correctifs de sécurité : gardez le cube sur votre réseau local.
+- Une carte préparée avec une version précédente doit être réinstallée.
 
 Votre cube se comporte autrement ? Ouvrez une [issue](https://github.com/flobb/CubeQuantique/issues) avec le modèle de carte, la version d'Armbian et l'état des voyants.
 
