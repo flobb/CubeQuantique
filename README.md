@@ -1,6 +1,6 @@
 # CubeQuantique
 
-Donner une seconde vie au « cube quantique » de R136 Technologies : un petit serveur Linux, joignable en SSH par le Wi-Fi.
+Donner une seconde vie au « cube quantique » de R136 Technologies, c'est possible : le transformer en un petit serveur Linux, joignable en SSH par le Wi-Fi.
 
 ![Cube en métal doré, gravé de formules mathématiques, posé sur une étagère blanche](docs/images/IMG_4-1024x769.jpg)
 
@@ -14,19 +14,20 @@ Une carte Armbian standard ne démarre pas dans le cube. Ce dépôt contient le 
 
 ## Installation rapide
 
-Il faut une carte microSD, un PC sous Windows et une **alimentation 5 V 2 A** (recommandée).
+Il faut une carte microSD, un PC sous Windows et une **alimentation 5V 2A** (recommandée).
 
 1. [Téléchargez ce dépôt](https://github.com/flobb/CubeQuantique/archive/refs/heads/main.zip) et décompressez-le.
 2. Dans [Armbian Imager](https://imager.armbian.com/), créez un profil de premier démarrage avec le Wi-Fi 2,4 GHz, **le pays du Wi-Fi**, un utilisateur avec son mot de passe et **le mot de passe root**.
-3. Écrivez **Debian 13 (Trixie) Minimal** pour **Orange Pi Zero Plus 2 H5**. La carte est effacée.
-4. Corrigez la carte depuis le dossier `scripts` :
+3. Choisissez la carte **Orange Pi Zero Plus 2 H5**, puis sélectionnez **Debian 13 (Trixie) Minimal**.
+4. Lancez l'installation d'Armbian sur la carte SD (son contenu sera effacé).
+5. Corrigez la carte depuis le dossier `scripts` :
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File patch-sdcard.ps1
    ```
 
-5. Mettez la carte dans le cube débranché, branchez-le et attendez 5 à 10 minutes.
-6. Cherchez l'adresse de `orangepizeroplus2-h5` dans votre box, puis terminez l'installation :
+6. Mettez la carte dans le cube débranché, branchez-le et attendez 5 à 10 minutes.
+7. Cherchez l'adresse de `orangepizeroplus2-h5` dans votre box, puis terminez l'installation :
 
    ```sh
    scp setup-cube.sh UTILISATEUR@ADRESSE_IP:
@@ -34,7 +35,7 @@ Il faut une carte microSD, un PC sous Windows et une **alimentation 5 V 2 A** (r
    ssh -t UTILISATEUR@ADRESSE_IP "sudo reboot"
    ```
 
-7. Connectez-vous avec `ssh UTILISATEUR@cube.local`.
+8. Connectez-vous avec `ssh UTILISATEUR@cube.local`.
 
 En cas de problème, voyez le [dépannage](https://flobb.github.io/CubeQuantique/#depannage).
 
