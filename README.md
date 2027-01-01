@@ -48,6 +48,8 @@ Pour ménager la carte SD, le cube n'y écrit rien au quotidien : **tout changem
 2. faites vos changements ;
 3. `sudo cube-maintenance end`.
 
+Pour rester en écriture, tapez `sudo cube-maintenance writable` à l'étape 2 ; `sudo cube-maintenance readonly` annule ce choix. **C'est déconseillé sans une carte microSD de qualité** (type « Endurance ») : voyez [le guide](https://flobb.github.io/CubeQuantique/#ecriture).
+
 Les mises à jour de sécurité, noyau compris, s'installent la nuit. Si un nouveau noyau ne retrouve pas le réseau, le cube revient au précédent.
 
 ## Contenu
@@ -61,7 +63,8 @@ Les mises à jour de sécurité, noyau compris, s'installent la nuit. Si un nouv
 
 ## Ce qui a été testé
 
-- **La version actuelle n'a pas encore été testée sur un cube** : programme de démarrage U-Boot 2026.10-rc5, noyau Debian, lecture seule, pare-feu, mises à jour nocturnes et retour au noyau précédent. Gardez une carte de rechange. Si les voyants restent éteints, réécrivez la carte et corrigez-la avec `patch-sdcard.ps1 -OldBootloader`, qui installe l'ancien U-Boot 2023.10.
+- **Testé sur un seul cube** (1er janvier 2027) : U-Boot 2026.10-rc5, noyau Debian 6.12, lecture seule, connexion par clé SSH et `cube.local`.
+- **Pas encore testé** : mode écriture permanent, mises à jour nocturnes, retour au noyau précédent et installation complète en une seule fois. Gardez une carte de rechange. Si les voyants restent éteints, réécrivez la carte et corrigez-la avec `patch-sdcard.ps1 -OldBootloader`, qui installe l'ancien U-Boot 2023.10.
 - La version précédente a été testée sur un seul cube, avec Armbian community 26.11.0-trunk.181 (Debian 13 minimal), depuis Windows 11 avec Armbian Imager 2.5.1.
 - La correction de la carte se fait uniquement sous Windows.
 - Le programme de démarrage et le micrologiciel du Wi-Fi ne se mettent pas à jour tout seuls : gardez le cube sur votre réseau local.

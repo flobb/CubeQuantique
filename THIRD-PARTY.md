@@ -14,7 +14,7 @@ This is the bootloader built by Debian for the Orange Pi Zero Plus 2 H5, with on
 | Component | Licence | Source |
 |---|---|---|
 | U-Boot 2026.10-rc5, Debian package 2026.10~rc5-1 | [GPL-2.0](LICENSES/GPL-2.0.txt), some files under other compatible licences | <https://snapshot.debian.org/package/u-boot/2026.10~rc5-1/> |
-| Trusted Firmware-A v2.12.1 (BL31) | [BSD-3-Clause](LICENSES/BSD-3-Clause-TF-A.txt) | <https://github.com/ARM-software/arm-trusted-firmware/tree/v2.12.1> |
+| Trusted Firmware-A v2.12.1 (BL31) | [BSD-3-Clause](LICENSES/BSD-3-Clause-TF-A.txt) | <https://github.com/ARM-software/arm-trusted-firmware/tree/lts-v2.12.1> |
 
 - Origin: [u-boot-sunxi_2026.10~rc5-1_arm64.deb](https://deb.debian.org/debian/pool/main/u/u-boot/u-boot-sunxi_2026.10~rc5-1_arm64.deb) (SHA-256 `bcb132ef0ccb4e2b4c78880061d640ea1d6bd81fce79217760e6410806009309`), file `usr/lib/u-boot/orangepi_zero_plus2/u-boot-sunxi-with-spl.bin`.
 - Change: in the device tree embedded in U-Boot, the property `cd-gpios` (SD card-detect contact) is renamed to `xd-gpios`, so U-Boot ignores the contact and always tries the card. It is byte 817542 of the file.

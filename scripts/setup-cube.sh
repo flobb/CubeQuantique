@@ -64,7 +64,9 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
 EOF
-sshd -T | grep -qx 'passwordauthentication no' || { rm /etc/ssh/sshd_config.d/00-cube.conf; die "the SSH settings were not applied."; }
+# Not "sshd -T | grep -q": grep stops reading early, sshd fails, and so does the test.
+SSHD=$(sshd -T) || { rm /etc/ssh/sshd_config.d/00-cube.conf; die "the SSH settings are not valid."; }
+grep -qx 'passwordauthentication no' <<< "$SSHD" || { rm /etc/ssh/sshd_config.d/00-cube.conf; die "the SSH settings were not applied."; }
 systemctl reload ssh 2>/dev/null || systemctl restart ssh
 
 cat > /etc/nftables.conf <<'EOF'
@@ -232,10 +234,21 @@ stage_kernel() { # prepare the newest kernel for one trial boot, then drop the u
   done
 }
 
+set_root() { # kernel options of a normal boot, written in the boot script
+  local b=${BOOT:-/boot}
+  sed "s/^\( *setenv root overlayroot=\).*/\1$1/" "$b/boot.cmd" > "$b/boot.cmd.new"
+  [ "$(grep -c "^ *setenv root overlayroot=$1\$" "$b/boot.cmd.new")" = 1 ] || die "unexpected boot script, nothing was changed."
+  mkimage -C none -A arm64 -T script -n cube -d "$b/boot.cmd.new" "$b/boot.scr.new" > /dev/null
+  sync
+  mv "$b/boot.cmd.new" "$b/boot.cmd"
+  mv "$b/boot.scr.new" "$b/boot.scr"
+  sync
+}
+
 pending() { { apt-get -s upgrade --with-new-pkgs || echo "Inst broken"; } 2>/dev/null | awk '/^Inst /{ print $2, $3, $4 }' | sort; }
 
-check() { # every night, from the read-only system
-  readonly_root || exit 0
+check() { # every night, except in maintenance mode
+  readonly_root || [ "$(arg cube.rw)" = 1 ] || exit 0
   [ "$(arg cube.trial)" != 1 ] || [ "$TRIES" = 0 ] || exit 0 # trial still running
   if [ "$TRIES" = 1 ]; then
     echo "The last kernel did not start well, trying it once more."
@@ -285,6 +298,8 @@ trial() { # first boot of a new kernel: keep it only if the network and SSH work
 status() {
   local mode="read-only, changes are lost at reboot"
   readonly_root || mode="WRITABLE"
+  [ "$(arg cube.rw)" != 1 ] || mode="WRITABLE, changes are kept. To go back: sudo cube-maintenance readonly"
+  [ "$(arg overlayroot)" != tmpfs ] || readonly_root || mode="WRITABLE, but it should be read-only. Run setup-cube.sh again"
   [ "$(arg cube.maint)" != manual ] || mode="MAINTENANCE, finish with: sudo cube-maintenance end"
   [ "$(arg cube.maint)" != auto ] || mode="UPDATING, do not unplug, it will restart by itself"
   echo "System : $mode"
@@ -304,7 +319,13 @@ case ${1:-start} in
   end)
     ! readonly_root || die "the system is already read-only."
     stage_kernel
-    echo "Restarting in read-only mode."
+    echo "Restarting in normal mode."
+    systemctl reboot ;;
+  writable|readonly)
+    ! readonly_root || die "the system is read-only. Run first: sudo cube-maintenance"
+    if [ "$1" = writable ]; then set_root "disabled cube.rw=1"; else set_root tmpfs; fi
+    stage_kernel
+    echo "Restarting, the system will be $1."
     systemctl reboot ;;
   check) check ;;
   boot)
@@ -312,7 +333,7 @@ case ${1:-start} in
     elif [ "$(arg cube.trial)" = 1 ]; then trial; fi ;;
   install) # called by setup-cube.sh, $2 is the Armbian kernel version
     fill_slot a "$2" /boot/dtb/allwinner/sun50i-h5-orangepi-zero-plus2.dtb ;;
-  *) die "usage: cube-maintenance [start|end|status]" ;;
+  *) die "usage: cube-maintenance [start|end|status|writable|readonly]" ;;
 esac
 EOF
 chmod 755 /usr/local/sbin/cube-maintenance
@@ -349,6 +370,9 @@ WantedBy=timers.target
 EOF
 printf '#!/bin/sh\necho\n/usr/local/sbin/cube-maintenance status\n' > /etc/update-motd.d/99-cube
 chmod 755 /etc/update-motd.d/99-cube
+# The read-only root cannot be remounted, and does not need to be: skip it instead of reporting a failure.
+mkdir -p /etc/systemd/system/systemd-remount-fs.service.d
+printf '[Unit]\nConditionPathIsMountPoint=!/media/root-ro\n' > /etc/systemd/system/systemd-remount-fs.service.d/cube.conf
 systemctl daemon-reload
 systemctl enable -q cube-led cube-boot.service cube-update.timer
 systemctl restart cube-led
@@ -359,6 +383,9 @@ for module in sunxi-mmc mmc_block fixed gpio-regulator ext4 overlay leds-gpio; d
   grep -qx "$module" /etc/initramfs-tools/modules || echo "$module" >> /etc/initramfs-tools/modules
 done
 echo leds-gpio > /etc/modules-load.d/cube.conf
+# overlayroot calls grep at boot without depending on it: without busybox, the system stays writable.
+"${APT[@]}" install busybox
+echo BUSYBOX=y > /etc/initramfs-tools/conf.d/cube
 "${APT[@]}" install overlayroot linux-image-arm64
 chmod -x /etc/update-motd.d/97-overlayroot
 update-initramfs -u -k all
@@ -371,7 +398,10 @@ if ! dd if="$DISK" bs=512 skip=6144 count=1 status=none | head -c 4 | grep -q CU
   [ -z "$(dd if="$DISK" bs=512 skip=6144 count=1 status=none | tr -d '\0')" ] || die "the space for the boot settings is in use."
   printf 'CUBEa--0' | dd of="$DISK" bs=512 seek=6144 conv=sync,fsync,notrunc status=none
 fi
-[ -s /boot/cube/a/version ] || cube-maintenance install "$ARMBIAN"
+# Start from the Armbian kernel, with the boot image just made. "end" then tries the Debian one again.
+cube-maintenance install "$ARMBIAN"
+printf 'CUBEa--0' | dd of="$DISK" bs=512 seek=6144 conv=sync,fsync,notrunc status=none
+rm -rf /boot/cube/b
 apt-get clean
 
 echo

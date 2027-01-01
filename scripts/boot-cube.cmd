@@ -47,7 +47,8 @@ for slot in ${slots}; do
     fdt addr ${fdt_addr_r}
     fdt resize 65536
     fdt rm /soc/mmc@1c0f000 cd-gpios
-    fdt set /soc/mmc@1c0f000 broken-cd
+    # Not broken-cd: Linux would poll the card and drop it, root included, after one failed answer.
+    fdt set /soc/mmc@1c0f000 non-removable
     if load ${devtype} ${devnum} ${kernel_addr_r} ${dir}Image; then
       if load ${devtype} ${devnum} ${ramdisk_addr_r} ${dir}uInitrd; then
         booti ${kernel_addr_r} ${ramdisk_addr_r} ${fdt_addr_r}

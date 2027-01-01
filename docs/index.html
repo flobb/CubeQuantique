@@ -225,8 +225,19 @@ ssh UTILISATEUR@cube.local</code></pre>
   <li>Reconnectez-vous et faites vos changements, par exemple <code>sudo apt update</code>, puis <code>sudo apt install</code> suivi du nom du logiciel.</li>
   <li>Tapez <code>sudo cube-maintenance end</code>. Le cube redémarre en lecture seule.</li>
 </ol>
-<p>Le mode maintenance ne dure qu'un démarrage. <code>cube-maintenance status</code> affiche le mode en cours, le noyau et la date de la dernière mise à jour.</p>
+<p>Le mode maintenance ne dure qu'un démarrage. <code>sudo cube-maintenance status</code> affiche le mode en cours, le noyau et la date de la dernière mise à jour.</p>
 <p>Le pare-feu bloque tous les accès sauf SSH et <code>cube.local</code>. Si votre logiciel doit être joignable, ajoutez son port dans <code>/etc/nftables.conf</code>, en mode maintenance.</p>
+
+<h3 id="ecriture">Garder le cube en écriture</h3>
+<p>Si vos logiciels doivent enregistrer des données sur le cube, vous pouvez quitter la lecture seule pour de bon.</p>
+<div class="note warn">
+  <p><strong>Déconseillé sans une carte microSD de qualité</strong>, de type « Endurance » et de bonne marque. Les écritures usent la carte, et une coupure de courant peut abîmer le système. Sauvegardez vos données ailleurs et éteignez toujours le cube avec <code>sudo poweroff</code>.</p>
+</div>
+<ol>
+  <li>Tapez <code>sudo cube-maintenance</code>. Le cube redémarre.</li>
+  <li>Reconnectez-vous et tapez <code>sudo cube-maintenance writable</code>. Il redémarre en écriture, et y restera.</li>
+</ol>
+<p>Vos changements sont alors conservés, et les mises à jour de la nuit continuent. Pour revenir à la lecture seule : <code>sudo cube-maintenance readonly</code>. Ce que vous avez enregistré entre-temps reste sur la carte.</p>
 
 <h3 id="mises-a-jour">Les mises à jour</h3>
 <p>Chaque nuit, entre 3 h 30 et 4 h 30, le cube cherche des mises à jour. S'il en trouve, il redémarre en écriture, les installe, puis redémarre en lecture seule. Il est indisponible pendant ce temps : ne le débranchez pas.</p>
@@ -243,6 +254,7 @@ ssh UTILISATEUR@cube.local</code></pre>
     <tr><td>Mes fichiers ou réglages ont disparu</td><td>Le système est en <a href="#lecture-seule">lecture seule</a>. Refaites les changements en mode maintenance.</td></tr>
     <tr><td>Le cube ne revient pas après une mise à jour</td><td>Attendez 30 minutes, puis débranchez-le 10 secondes et rebranchez-le : il reprend le noyau précédent.</td></tr>
     <tr><td><code>cube.local</code> est introuvable</td><td>Utilisez l'adresse IP. Le PC et le cube doivent être sur le même réseau.</td></tr>
+    <tr><td><code>Input/output error</code></td><td>Le cube ne lit plus sa carte. Débranchez-le 10 secondes, remettez la carte bien à fond et utilisez une alimentation 5V 2A. Si l'erreur revient, changez de carte.</td></tr>
     <tr><td>La connexion se fige</td><td>Débranchez le cube 10 secondes, puis rebranchez-le. Je l'ai rencontré une fois, avant de terminer l'installation, sans en trouver la cause.</td></tr>
   </tbody>
 </table></div>
@@ -259,7 +271,7 @@ ssh UTILISATEUR@cube.local</code></pre>
 </div>
 
 <h3>Pourquoi une carte standard ne démarre pas</h3>
-<p>Dans mon cube, le contact qui signale la présence d'une carte SD répond « vide » même quand une carte est insérée : le programme de démarrage ne lit donc pas la carte. Le correctif installe U-Boot 2026.10-rc5, compilé par Debian et modifié pour ignorer ce contact, et demande à Linux de l'ignorer aussi. Cette version n'a pas encore été testée sur un cube. L'ancienne (U-Boot 2023.10), vérifiée sur un seul cube, reste disponible avec l'option <code>-OldBootloader</code>.</p>
+<p>Dans mon cube, le contact qui signale la présence d'une carte SD répond « vide » même quand une carte est insérée : le programme de démarrage ne lit donc pas la carte. Le correctif installe U-Boot 2026.10-rc5, compilé par Debian et modifié pour ignorer ce contact, et demande à Linux de l'ignorer aussi. Cette version a démarré sur un seul cube. L'ancienne (U-Boot 2023.10), vérifiée elle aussi sur un seul cube, reste disponible avec l'option <code>-OldBootloader</code>.</p>
 </section>
 
 <section aria-labelledby="carte-sd">
