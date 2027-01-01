@@ -57,19 +57,20 @@ Les mises à jour de sécurité, noyau compris, s'installent la nuit. Si un nouv
 | [`patch-sdcard.ps1`](scripts/patch-sdcard.ps1) | Windows : corrige la carte écrite par Armbian Imager |
 | [`setup-cube.sh`](scripts/setup-cube.sh) | Sur le cube : nom `cube.local`, sécurité, noyau Debian, lecture seule, mises à jour, voyants |
 | [`boot-cube.cmd`](scripts/boot-cube.cmd), `u-boot-cube.bin` | Fichiers de démarrage utilisés par `patch-sdcard.ps1` |
+| `u-boot-cube-2023.bin` | Ancien programme de démarrage, à utiliser si le nouveau ne démarre pas |
 
 ## Ce qui a été testé
 
-- **La version actuelle n'a pas encore été testée sur un cube** : noyau Debian, lecture seule, pare-feu, mises à jour nocturnes et retour au noyau précédent. Gardez une carte de rechange.
+- **La version actuelle n'a pas encore été testée sur un cube** : programme de démarrage U-Boot 2026.10-rc5, noyau Debian, lecture seule, pare-feu, mises à jour nocturnes et retour au noyau précédent. Gardez une carte de rechange. Si les voyants restent éteints, réécrivez la carte et corrigez-la avec `patch-sdcard.ps1 -OldBootloader`, qui installe l'ancien U-Boot 2023.10.
 - La version précédente a été testée sur un seul cube, avec Armbian community 26.11.0-trunk.181 (Debian 13 minimal), depuis Windows 11 avec Armbian Imager 2.5.1.
 - La correction de la carte se fait uniquement sous Windows.
-- Le programme de démarrage et le micrologiciel du Wi-Fi sont figés et ne reçoivent plus de correctifs de sécurité : gardez le cube sur votre réseau local.
+- Le programme de démarrage et le micrologiciel du Wi-Fi ne se mettent pas à jour tout seuls : gardez le cube sur votre réseau local.
 - Une carte préparée avec une version précédente doit être réinstallée.
 
 Votre cube se comporte autrement ? Ouvrez une [issue](https://github.com/flobb/CubeQuantique/issues) avec le modèle de carte, la version d'Armbian et l'état des voyants.
 
 ## Licences
 
-Scripts sous [MIT](LICENSE), textes et dessin sous [CC BY 4.0](LICENSES/CC-BY-4.0.txt). La photo du cube appartient à R136 Technologies et n'est couverte par aucune de ces licences. `u-boot-cube.bin` provient d'Armbian et garde ses propres licences, détaillées avec ses sources dans [THIRD-PARTY.md](THIRD-PARTY.md).
+Scripts sous [MIT](LICENSE), textes et dessin sous [CC BY 4.0](LICENSES/CC-BY-4.0.txt). La photo du cube appartient à R136 Technologies et n'est couverte par aucune de ces licences. `u-boot-cube.bin` provient de Debian et `u-boot-cube-2023.bin` d'Armbian. Ils gardent leurs propres licences, détaillées avec leurs sources dans [THIRD-PARTY.md](THIRD-PARTY.md).
 
 Projet indépendant, sans lien avec R136 Technologies, Xunlong (Orange Pi) ni Armbian.

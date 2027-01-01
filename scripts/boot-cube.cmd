@@ -1,8 +1,9 @@
 # R136 cube: boot script. SD card detection is ignored.
-# LEDs: red on = script running, green blinking = no system could be loaded.
+# LEDs: green and red on = script running, green blinking = no system could be loaded.
 # Sector 0x1800 of the card holds "CUBE" and four letters, written by setup-cube.sh:
 #   +4 active slot (a/b), +5 slot to try once (a/b/-), +6 writable boot, once (m/u/-), +7 tries
 # Without it (first boot), the Armbian kernel starts with a writable system.
+gpio set PL10
 gpio set PA17
 setenv rootfstype ext4
 load ${devtype} ${devnum} ${ramdisk_addr_r} ${prefix}armbianEnv.txt

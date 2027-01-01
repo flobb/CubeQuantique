@@ -137,7 +137,7 @@ footer { color: var(--soft); font-size: .95rem; margin-top: 4rem; padding-top: 1
   <tbody>
     <tr><td><span class="led g"></span>Vert, éteint quelques secondes, puis vert fixe</td><td>Sans carte SD : le système d'origine de R136 démarre</td></tr>
     <tr><td><span class="led g"></span><span class="led r"></span>Vert et rouge, brièvement</td><td>La carte corrigée commence à démarrer</td></tr>
-    <tr><td><span class="led"></span><span class="led"></span>Tout éteint</td><td>Pas de courant, ou carte non corrigée</td></tr>
+    <tr><td><span class="led"></span><span class="led"></span>Tout éteint</td><td>Normal pendant les premières secondes avec la carte corrigée. Si cela dure : pas de courant, ou carte non corrigée</td></tr>
     <tr><td><span class="led r"></span><span class="led g b"></span>Rouge fixe et vert clignotant</td><td>Le fichier de démarrage de la carte est illisible</td></tr>
   </tbody>
 </table></div>
@@ -236,7 +236,7 @@ ssh UTILISATEUR@cube.local</code></pre>
 <div class="scroll"><table>
   <thead><tr><th scope="col">Problème</th><th scope="col">À vérifier</th></tr></thead>
   <tbody>
-    <tr><td>Les deux voyants restent éteints</td><td>L'alimentation, puis l'étape 3 : la carte n'est sans doute pas corrigée.</td></tr>
+    <tr><td>Les deux voyants restent éteints</td><td>L'alimentation, puis l'étape 3 : la carte n'est sans doute pas corrigée. Si elle l'est, réécrivez-la, puis corrigez-la avec l'ancien programme de démarrage : <code>powershell -ExecutionPolicy Bypass -File patch-sdcard.ps1 -OldBootloader</code></td></tr>
     <tr><td>Le cube n'apparaît pas dans la box</td><td>Attendez 10 minutes. Vérifiez ensuite le mot de passe root, le pays et le Wi-Fi 2,4 GHz du profil. Rapprochez le cube de la box, car son boîtier métallique peut gêner les ondes. Puis recommencez à l'étape 1.</td></tr>
     <tr><td><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td>Normal après une réinstallation. Tapez <code>ssh-keygen -R ADRESSE_IP</code>, puis reconnectez-vous.</td></tr>
     <tr><td><code>Permission denied (publickey)</code></td><td>Le PC n'a pas la clé créée à l'étape 6. Utilisez le PC et le nom d'utilisateur de l'installation, ou réinstallez la carte.</td></tr>
@@ -252,14 +252,14 @@ ssh UTILISATEUR@cube.local</code></pre>
   <p><strong>N'exposez pas le cube directement sur Internet.</strong></p>
   <ul>
     <li>Pour un accès à distance, passez par un VPN.</li>
-    <li>Debian et son noyau sont mis à jour, mais le programme de démarrage et le micrologiciel du Wi-Fi restent figés.</li>
+    <li>Debian et son noyau sont mis à jour, mais le programme de démarrage et le micrologiciel du Wi-Fi ne se mettent pas à jour tout seuls.</li>
     <li>Quelqu'un qui a le cube en main peut lire ou modifier la carte SD.</li>
     <li>Choisissez des mots de passe solides. Avant le premier démarrage, ils sont écrits en clair sur la carte SD, tout comme la clé Wi-Fi.</li>
   </ul>
 </div>
 
 <h3>Pourquoi une carte standard ne démarre pas</h3>
-<p>Le programme de démarrage des versions récentes d'Armbian se bloque dans le cube. De plus, le contact qui signale la présence d'une carte SD répond « vide » même quand une carte est insérée. Le correctif installe donc un programme de démarrage plus ancien (U-Boot 2023.10) et demande à Linux d'ignorer ce contact. Je ne l'ai vérifié que sur un seul cube.</p>
+<p>Dans mon cube, le contact qui signale la présence d'une carte SD répond « vide » même quand une carte est insérée : le programme de démarrage ne lit donc pas la carte. Le correctif installe U-Boot 2026.10-rc5, compilé par Debian et modifié pour ignorer ce contact, et demande à Linux de l'ignorer aussi. Cette version n'a pas encore été testée sur un cube. L'ancienne (U-Boot 2023.10), vérifiée sur un seul cube, reste disponible avec l'option <code>-OldBootloader</code>.</p>
 </section>
 
 <section aria-labelledby="carte-sd">

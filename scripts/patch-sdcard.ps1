@@ -5,8 +5,9 @@ Run it on Windows, right after writing the official image with Armbian Imager.
   powershell -ExecutionPolicy Bypass -File patch-sdcard.ps1
 
 -ImageFile patches a raw .img file instead of a card.
+-OldBootloader installs the previous U-Boot (2023.10), if the cube does not start with the new one.
 #>
-param([string]$ImageFile)
+param([string]$ImageFile, [switch]$OldBootloader)
 $ErrorActionPreference = "Stop"
 
 Add-Type -TypeDefinition @"
@@ -92,9 +93,11 @@ public static class CubePatch {
 "@
 
 $START = 8192; $END = 4MB
-$uboot = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot "u-boot-cube.bin"))
+$ubootName = "u-boot-cube.bin"; $ubootSha = "0A38E83FF98D2FB0BC3F6CFC455AD6217C2D3E2819F2BBFE5C6EE08369BD6115"
+if ($OldBootloader) { $ubootName = "u-boot-cube-2023.bin"; $ubootSha = "E8474AEB4D3AB2A3812D520F63F46CAE5EDDE57DD8BA5E08EAA0D36BF3B52AE1" }
+$uboot = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $ubootName))
 $sha = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($uboot)).Replace("-", "")
-if ($sha -ne "E8474AEB4D3AB2A3812D520F63F46CAE5EDDE57DD8BA5E08EAA0D36BF3B52AE1") { throw "u-boot-cube.bin is damaged, download it again" }
+if ($sha -ne $ubootSha) { throw "$ubootName is damaged, download it again" }
 $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "boot-cube.cmd")).Replace("`r`n", "`n")
 $script = [CubePatch]::BootScript([Text.Encoding]::ASCII.GetBytes($text))
 
@@ -106,7 +109,9 @@ try {
     $me = New-Object Security.Principal.WindowsPrincipal ([Security.Principal.WindowsIdentity]::GetCurrent())
     if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
       Write-Host "Administrator rights are needed: accept the Windows prompt, then continue in the new window."
-      Start-Process powershell.exe -Verb RunAs -ArgumentList "-NoProfile -NoExit -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+      $arguments = "-NoProfile -NoExit -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+      if ($OldBootloader) { $arguments += " -OldBootloader" }
+      Start-Process powershell.exe -Verb RunAs -ArgumentList $arguments
       return
     }
     $disks = @(Get-Disk | Where-Object { $_.BusType -in "USB", "SD", "MMC" -and $_.Size -gt 0 -and -not $_.IsSystem -and -not $_.IsBoot })
