@@ -1,7 +1,4 @@
-* text=auto
-*.sh text eol=lf
-*.cmd text eol=lf
-*.ps1 text eol=lf
+* text=auto eol=lf
 *.bin binary
 *.jpg binary
 *.png binary

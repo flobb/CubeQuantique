@@ -27,36 +27,54 @@ Il faut une carte microSD, un PC sous Windows et une **alimentation 5V 2A** (rec
    ```
 
 6. Mettez la carte dans le cube débranché, branchez-le et attendez 5 à 10 minutes.
-7. Cherchez l'adresse de `orangepizeroplus2-h5` dans votre box, puis terminez l'installation :
+7. Cherchez l'adresse de `orangepizeroplus2-h5` dans votre box, puis [autorisez votre clé SSH](https://flobb.github.io/CubeQuantique/#cle-ssh) sur le cube. Elle est obligatoire : les mots de passe seront ensuite refusés à distance.
+8. Terminez l'installation :
 
    ```sh
    scp setup-cube.sh UTILISATEUR@ADRESSE_IP:
    ssh -t UTILISATEUR@ADRESSE_IP "sudo bash setup-cube.sh"
-   ssh -t UTILISATEUR@ADRESSE_IP "sudo reboot"
+   ssh -t UTILISATEUR@ADRESSE_IP "sudo cube-maintenance end"
    ```
 
-8. Connectez-vous avec `ssh UTILISATEUR@cube.local`.
+9. Connectez-vous avec `ssh UTILISATEUR@cube.local`.
 
 En cas de problème, voyez le [dépannage](https://flobb.github.io/CubeQuantique/#depannage).
+
+## Un système en lecture seule
+
+Pour ménager la carte SD, le cube n'y écrit rien au quotidien : **tout changement disparaît au redémarrage**. Pour installer un logiciel ou changer un réglage :
+
+1. `sudo cube-maintenance`, puis reconnectez-vous après le redémarrage ;
+2. faites vos changements ;
+3. `sudo cube-maintenance end`.
+
+Pour rester en écriture, tapez `sudo cube-maintenance writable` à l'étape 2 ; `sudo cube-maintenance readonly` annule ce choix. **C'est déconseillé sans une carte microSD de qualité** (type « Endurance ») : voyez [le guide](https://flobb.github.io/CubeQuantique/#ecriture).
+
+Les mises à jour de sécurité, noyau compris, s'installent la nuit. Si un nouveau noyau ne retrouve pas le réseau, le cube revient au précédent.
 
 ## Contenu
 
 | Fichier | Rôle |
 |---|---|
 | [`patch-sdcard.ps1`](scripts/patch-sdcard.ps1) | Windows : corrige la carte écrite par Armbian Imager |
-| [`setup-cube.sh`](scripts/setup-cube.sh) | Sur le cube : langue, nom `cube.local`, mises à jour automatiques, voyants |
+| [`setup-cube.sh`](scripts/setup-cube.sh) | Sur le cube : nom `cube.local`, sécurité, noyau Debian, lecture seule, mises à jour, voyants |
 | [`boot-cube.cmd`](scripts/boot-cube.cmd), `u-boot-cube.bin` | Fichiers de démarrage utilisés par `patch-sdcard.ps1` |
+| `u-boot-cube-2023.bin` | Ancien programme de démarrage, à utiliser si le nouveau ne démarre pas |
 
 ## Ce qui a été testé
 
-- Testé sur un seul cube, avec Armbian community 26.11.0-trunk.181 (Debian 13 minimal), depuis Windows 11 avec Armbian Imager 2.5.1.
+- **Testé sur un seul cube** (1er janvier 2027) : installation complète en une seule fois, U-Boot 2026.10-rc5, noyau Debian 6.12, lecture seule, connexion par clé SSH, pare-feu, `cube.local`, mode maintenance, mode écriture permanent, mise à jour nocturne (lancée à la main) et retour au noyau précédent après un plantage provoqué.
+- **Problème non expliqué** : au tout premier démarrage, le cube a une fois accepté le mot de passe SSH sans ouvrir la session. Le débrancher 5 secondes a suffi, et cela ne s'est pas reproduit.
+- **Pas encore testé** : fonctionnement sur plusieurs semaines. Gardez une carte de rechange. Si les voyants restent éteints, réécrivez la carte et corrigez-la avec `patch-sdcard.ps1 -OldBootloader`, qui installe l'ancien U-Boot 2023.10.
+- La version précédente a été testée sur un seul cube, avec Armbian community 26.11.0-trunk.181 (Debian 13 minimal), depuis Windows 11 avec Armbian Imager 2.5.1.
 - La correction de la carte se fait uniquement sous Windows.
-- Le noyau et le programme de démarrage sont figés pour que le cube continue de démarrer. Ils ne reçoivent donc plus de correctifs de sécurité : gardez le cube sur votre réseau local.
+- Le programme de démarrage et le micrologiciel du Wi-Fi ne se mettent pas à jour tout seuls : gardez le cube sur votre réseau local.
+- Une carte préparée avec une version précédente doit être réinstallée.
 
 Votre cube se comporte autrement ? Ouvrez une [issue](https://github.com/flobb/CubeQuantique/issues) avec le modèle de carte, la version d'Armbian et l'état des voyants.
 
 ## Licences
 
-Scripts sous [MIT](LICENSE), textes et dessin sous [CC BY 4.0](LICENSES/CC-BY-4.0.txt). La photo du cube appartient à R136 Technologies et n'est couverte par aucune de ces licences. `u-boot-cube.bin` provient d'Armbian et garde ses propres licences, détaillées avec ses sources dans [THIRD-PARTY.md](THIRD-PARTY.md).
+Scripts sous [MIT](LICENSE), textes et dessin sous [CC BY 4.0](LICENSES/CC-BY-4.0.txt). La photo du cube appartient à R136 Technologies et n'est couverte par aucune de ces licences. `u-boot-cube.bin` provient de Debian et `u-boot-cube-2023.bin` d'Armbian. Ils gardent leurs propres licences, détaillées avec leurs sources dans [THIRD-PARTY.md](THIRD-PARTY.md).
 
 Projet indépendant, sans lien avec R136 Technologies, Xunlong (Orange Pi) ni Armbian.
