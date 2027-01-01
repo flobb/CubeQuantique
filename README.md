@@ -63,8 +63,9 @@ Les mises à jour de sécurité, noyau compris, s'installent la nuit. Si un nouv
 
 ## Ce qui a été testé
 
-- **Testé sur un seul cube** (1er janvier 2027) : U-Boot 2026.10-rc5, noyau Debian 6.12, lecture seule, connexion par clé SSH et `cube.local`.
-- **Pas encore testé** : mode écriture permanent, mises à jour nocturnes, retour au noyau précédent et installation complète en une seule fois. Gardez une carte de rechange. Si les voyants restent éteints, réécrivez la carte et corrigez-la avec `patch-sdcard.ps1 -OldBootloader`, qui installe l'ancien U-Boot 2023.10.
+- **Testé sur un seul cube** (1er janvier 2027) : installation complète en une seule fois, U-Boot 2026.10-rc5, noyau Debian 6.12, lecture seule, connexion par clé SSH, pare-feu, `cube.local`, mode maintenance, mode écriture permanent, mise à jour nocturne (lancée à la main) et retour au noyau précédent après un plantage provoqué.
+- **Problème non expliqué** : au tout premier démarrage, le cube a une fois accepté le mot de passe SSH sans ouvrir la session. Le débrancher 5 secondes a suffi, et cela ne s'est pas reproduit.
+- **Pas encore testé** : fonctionnement sur plusieurs semaines. Gardez une carte de rechange. Si les voyants restent éteints, réécrivez la carte et corrigez-la avec `patch-sdcard.ps1 -OldBootloader`, qui installe l'ancien U-Boot 2023.10.
 - La version précédente a été testée sur un seul cube, avec Armbian community 26.11.0-trunk.181 (Debian 13 minimal), depuis Windows 11 avec Armbian Imager 2.5.1.
 - La correction de la carte se fait uniquement sous Windows.
 - Le programme de démarrage et le micrologiciel du Wi-Fi ne se mettent pas à jour tout seuls : gardez le cube sur votre réseau local.

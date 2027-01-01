@@ -252,6 +252,7 @@ ssh UTILISATEUR@cube.local</code></pre>
     <tr><td><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td>Normal après une réinstallation. Tapez <code>ssh-keygen -R ADRESSE_IP</code>, puis reconnectez-vous.</td></tr>
     <tr><td><code>Permission denied (publickey)</code></td><td>Le PC n'a pas la clé créée à l'étape 6. Utilisez le PC et le nom d'utilisateur de l'installation, ou réinstallez la carte.</td></tr>
     <tr><td>Mes fichiers ou réglages ont disparu</td><td>Le système est en <a href="#lecture-seule">lecture seule</a>. Refaites les changements en mode maintenance.</td></tr>
+    <tr><td>Au premier démarrage, le mot de passe est accepté mais l'invite de commande n'apparaît pas</td><td>Attendez 5 minutes, puis débranchez le cube 5 secondes et rebranchez-le. Inutile de refaire la carte.</td></tr>
     <tr><td>Le cube ne revient pas après une mise à jour</td><td>Attendez 30 minutes, puis débranchez-le 10 secondes et rebranchez-le : il reprend le noyau précédent.</td></tr>
     <tr><td><code>cube.local</code> est introuvable</td><td>Utilisez l'adresse IP. Le PC et le cube doivent être sur le même réseau.</td></tr>
     <tr><td><code>Input/output error</code></td><td>Le cube ne lit plus sa carte. Débranchez-le 10 secondes, remettez la carte bien à fond et utilisez une alimentation 5V 2A. Si l'erreur revient, changez de carte.</td></tr>
